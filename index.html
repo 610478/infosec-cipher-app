@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoSec Java Cipher Project</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 40px 20px; }
+        .card { background: #1e293b; padding: 30px; border-radius: 12px; width: 100%; max-width: 580px; box-shadow: 0 8px 25px rgba(0,0,0,0.4); border: 1px solid #334155; }
+        h2 { text-align: center; color: #38bdf8; margin-top: 0; }
+        label { display: block; margin-top: 15px; font-weight: 600; color: #cbd5e1; }
+        select, input, textarea { width: 100%; padding: 12px; margin-top: 6px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; box-sizing: border-box; }
+        .hint { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+        .btns { display: flex; gap: 12px; margin-top: 22px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .enc { background: #0284c7; color: white; }
+        .dec { background: #16a34a; color: white; }
+        .out { margin-top: 20px; padding: 15px; background: #0f172a; border: 1px dashed #38bdf8; border-radius: 6px; min-height: 45px; font-family: monospace; font-size: 16px; word-break: break-all; color: #38bdf8; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>🔐 InfoSec Cipher Application</h2>
+
+    <label>1. Select Algorithm:</label>
+    <select id="algo" onchange="showHint()">
+        <option value="adfgvx">ADFGVX Cipher</option>
+        <option value="hill">Hill Cipher (2x2)</option>
+        <option value="xor">XOR with Repeating Key</option>
+        <option value="caesar">General Shift (Caesar) Cipher</option>
+        <option value="playfair">Extended Playfair Cipher (6x6)</option>
+    </select>
+    <div class="hint" id="hint">Key: Any transposition keyword (e.g., PRIVACY)</div>
+
+    <label>2. Enter Text (Plaintext or Ciphertext):</label>
+    <textarea id="text" rows="3" placeholder="Enter your message here..."></textarea>
+
+    <label>3. Enter Secret Key:</label>
+    <input type="text" id="key" placeholder="Enter secret key...">
+
+    <div class="btns">
+        <button class="enc" onclick="sendRequest('encrypt')">Encrypt 🔒</button>
+        <button class="dec" onclick="sendRequest('decrypt')">Decrypt 🔓</button>
+    </div>
+
+    <label>4. Output Result:</label>
+    <div class="out" id="output">Result will appear here...</div>
+</div>
+
+<script>
+function showHint() {
+    const hints = {
+        adfgvx: "Key: Any transposition keyword (e.g., PRIVACY)",
+        hill: "Key: 4-letter invertible word (e.g., HILL)",
+        xor: "Key: Any secret text/password (e.g., SECRET)",
+        caesar: "Key: Any integer shift number (e.g., 5)",
+        playfair: "Key: Any keyword with A-Z or 0-9 (e.g., MONARCHY)"
+    };
+    document.getElementById('hint').innerText = hints[document.getElementById('algo').value];
+}
+
+async function sendRequest(mode) {
+    const params = new URLSearchParams();
+    params.append('algo', document.getElementById('algo').value);
+    params.append('text', document.getElementById('text').value);
+    params.append('key', document.getElementById('key').value);
+    params.append('mode', mode);
+
+    const out = document.getElementById('output');
+    out.innerText = "Processing...";
+
+    const res = await fetch('/api/cipher', { method: 'POST', body: params });
+    const resultText = await res.text();
+
+    out.style.color = res.ok ? '#38bdf8' : '#f87171';
+    out.innerText = resultText;
+}
+</script>
+</body>
+</html>
