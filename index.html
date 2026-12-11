@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoSec Cipher Building Project</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #f0f9ff 50%, #f5f3ff 100%);
+            color: #334155;
+            margin: 0;
+            padding: 20px 12px;
+            min-height: 100vh;
+        }
+        .cute-border-wrapper {
+            max-width: 1140px;
+            margin: 10px auto;
+            padding: 16px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #fbcfe8, #fde68a, #bbf7d0, #bae6fd, #e9d5ff);
+            box-shadow: 0 12px 32px rgba(148, 163, 184, 0.22);
+        }
+        .border-decor-top, .border-decor-bottom {
+            text-align: center;
+            font-size: 1.3rem;
+            letter-spacing: 6px;
+            user-select: none;
+            line-height: 1.4;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .border-decor-top { margin-bottom: 10px; }
+        .border-decor-bottom { margin-top: 10px; }
+        .middle-frame { display: flex; align-items: stretch; gap: 10px; }
+        .side-decor {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            font-size: 1.25rem;
+            user-select: none;
+            padding: 10px 0;
+        }
+        .container {
+            flex: 1;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 28px;
+            border-radius: 20px;
+            border: 3px dashed #f472b6;
+        }
+        .top-members-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 2px dashed #e2e8f0;
+        }
+        .top-pill {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .pill-1 { background: #fce7f3; color: #9d174d; border: 1px solid #fbcfe8; }
+        .pill-2 { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .pill-3 { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+        .pill-4 { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+        .pill-5 { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+        .main-title { text-align: center; color: #1e293b; margin: 5px 0; font-size: 2rem; font-weight: 800; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 26px; font-size: 0.96rem; }
+        .sec-title {
+            color: #334155;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+            margin-top: 28px;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .rule-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #a5b4fc;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .rule-head { font-weight: 700; color: #4f46e5; font-size: 1rem; margin-bottom: 6px; }
+        .rule-body { font-size: 0.88rem; line-height: 1.5; color: #475569; }
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .member-card {
+            padding: 16px 12px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+        .m-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+        .m-roll { font-size: 0.84rem; margin-bottom: 10px; opacity: 0.85; }
+        .badge {
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.92);
+        }
+        .card-pink { background: #fce7f3; border: 1px solid #fbcfe8; color: #9d174d; }
+        .card-pink .badge { color: #be185d; }
+        .card-green { background: #dcfce7; border: 1px solid #bbf7d0; color: #166534; }
+        .card-green .badge { color: #15803d; }
+        .card-purple { background: #f3e8ff; border: 1px solid #e9d5ff; color: #6b21a8; }
+        .card-purple .badge { color: #7e22ce; }
+        .card-blue { background: #e0f2fe; border: 1px solid #bae6fd; color: #075985; }
+        .card-blue .badge { color: #0369a1; }
+        .card-peach { background: #ffedd5; border: 1px solid #fed7aa; color: #9a3412; }
+        .card-peach .badge { color: #c2410c; }
+        .cipher-box {
+            background: linear-gradient(135deg, #fdf4ff 0%, #f0f9ff 100%);
+            border: 1px solid #e9d5ff;
+            padding: 22px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+        .form-group { margin-bottom: 14px; }
+        .field-lbl { display: block; font-weight: 600; margin-bottom: 6px; color: #475569; font-size: 0.92rem; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        .key-hint {
+            font-size: 0.82rem;
+            color: #6b21a8;
+            background: #f3e8ff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            margin-top: 6px;
+            display: inline-block;
+        }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .btn-enc { background: #bbf7d0; color: #14532d; border: 1px solid #86efac; }
+        .btn-dec { background: #fbcfe8; color: #831843; border: 1px solid #f9a8d4; }
+        .btn-copy { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+        .btn-clear { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .tracker-grid { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+        .tracker-row {
+            display: grid;
+            grid-template-columns: 1.4fr 1.2fr 1.5fr 1fr 1fr 1fr;
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.88rem;
+            align-items: center;
+            gap: 8px;
+        }
+        .tracker-row:last-child { border-bottom: none; }
+        .tracker-header { background: #f8fafc; font-weight: 700; color: #334155; }
+        .row-pink { background-color: #fdf2f8; }
+        .row-green { background-color: #f0fdf4; }
+        .row-purple { background-color: #faf5ff; }
+        .row-blue { background-color: #f0f9ff; }
+        .row-peach { background-color: #fff7ed; }
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            display: inline-block;
+            text-align: center;
+        }
+        .footer { text-align: center; margin-top: 26px; font-size: 0.85rem; color: #94a3b8; }
+        @media (max-width: 768px) {
+            .side-decor { display: none; }
+            .container { padding: 18px; }
+            .tracker-row { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cute-border-wrapper">
+    <div class="border-decor-top">🌸 🐠 😊 🌷 🐡 🥰 🌺 🐟 😄 🌼 🐳 🤗 🌸 🐠 😊 🌷 🐡 🥰 🌺 🐟 😄 🌼 🐳 🤗</div>
+
+    <div class="middle-frame">
+        <div class="side-decor">
+            <div>🌸</div><div>🐠</div><div>😊</div><div>🌷</div><div>🐡</div><div>🥰</div>
+            <div>🌺</div><div>🐟</div><div>😄</div><div>🌼</div><div>🐳</div><div>🤗</div>
+        </div>
+
+        <div class="container">
+            <div class="top-members-bar">
+                <div class="top-pill pill-1">1. Muzzama Maqsood</div>
+                <div class="top-pill pill-2">2. Anosha Iman</div>
+                <div class="top-pill pill-3">3. Uswa Javed</div>
+                <div class="top-pill pill-4">4. Mahnoor Fatima</div>
+                <div class="top-pill pill-5">5. Laraib Nadeem</div>
+            </div>
+
+            <div class="main-title">🔐 InfoSec Cipher Building App</div>
+            <div class="subtitle">Unified Cryptographic Web Application & Weekly Progress Tracker</div>
+
+            <div class="sec-title">1. Project Guidelines & Requirements</div>
+            <div class="rules-grid">
+                <div class="rule-card">
+                    <div class="rule-head">👥 Group of 5 (Roll-Number Wise)</div>
+                    <div class="rule-body">Groups are formed strictly roll-number wise (5 students per group). Everyone contributes one module and shares one unified Live App URL.</div>
+                </div>
+                <div class="rule-card">
+                    <div class="rule-head">🎓 Individual Algorithm & Viva</div>
+                    <div class="rule-body">Each of the 5 members must build and own a distinct algorithm (no duplicates in group) and explain its math and code in the individual viva.</div>
+                </div>
+                <div class="rule-card">
+                    <div class="rule-head">🔄 Required App Flow & Weekly Check</div>
+                    <div class="rule-body">Must support both Encryption and Decryption with key, show clear logic, and report weekly progress via CR.</div>
+                </div>
+            </div>
+
+            <div class="sec-title">2. Selected Member Modules</div>
+            <div class="members-grid">
+                <div class="member-card card-pink">
+                    <div class="m-name">Muzzama Maqsood</div>
+                    <div class="m-roll">24011598-256</div>
+                    <div class="badge">Extended Playfair</div>
+                </div>
+                <div class="member-card card-green">
+                    <div class="m-name">Anosha Iman</div>
+                    <div class="m-roll">25021598-034</div>
+                    <div class="badge">General Shift Caesar</div>
+                </div>
+                <div class="member-card card-purple">
+                    <div class="m-name">Uswa Javed</div>
+                    <div class="m-roll">25021598-045</div>
+                    <div class="badge">XOR Repeating Key</div>
+                </div>
+                <div class="member-card card-blue">
+                    <div class="m-name">Mahnoor Fatima</div>
+                    <div class="m-roll">25021598-074</div>
+                    <div class="badge">ADFGVX Cipher</div>
+                </div>
+                <div class="member-card card-peach">
+                    <div class="m-name">Laraib Nadeem</div>
+                    <div class="m-roll">25021598-099</div>
+                    <div class="badge">Hill Cipher (2x2)</div>
+                </div>
+            </div>
+
+            <div class="sec-title">3. Unified Cipher Tool (Encrypt & Decrypt)</div>
+            <div class="cipher-box">
+                <div class="form-group">
+                    <div class="field-lbl">Select Algorithm (Member Module):</div>
+                    <select id="algorithm" onchange="updateKeyHint()">
+                        <option value="playfair">Extended Playfair Cipher — Muzzama Maqsood (24011598-256)</option>
+                        <option value="caesar">General Shift Caesar Cipher — Anosha Iman (25021598-034)</option>
+                        <option value="xor">XOR with Repeating Key — Uswa Javed (25021598-045)</option>
+                        <option value="adfgvx">ADFGVX Cipher — Mahnoor Fatima (25021598-074)</option>
+                        <option value="hill">Hill Cipher 2x2 — Laraib Nadeem (25021598-099)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <div class="field-lbl">Enter Plaintext / Ciphertext:</div>
+                    <textarea id="inputText" rows="3" placeholder="Type your message here..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <div class="field-lbl">Enter Secret Key:</div>
+                    <input type="text" id="secretKey" placeholder="Enter key...">
+                    <div id="keyHint" class="key-hint">💡 Key Format: Any keyword string (e.g., SECURITY)</div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-enc" onclick="processCipher('encrypt')">🔒 Encrypt</button>
+                    <button type="button" class="btn-dec" onclick="processCipher('decrypt')">🔓 Decrypt</button>
+                    <button type="button" class="btn-copy" onclick="copyResult()">📋 Copy Result</button>
+                    <button type="button" class="btn-clear" onclick="clearFields()">🧹 Clear</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 15px; margin-bottom: 0;">
+                    <div class="field-lbl">Output Result:</div>
+                    <textarea id="outputText" rows="3" readonly placeholder="Encrypted or decrypted text will appear here..."></textarea>
+                </div>
+            </div>
+
+            <div class="sec-title">4. Group Assignment & Weekly Progress Tracker</div>
+            <div class="tracker-grid">
+                <div class="tracker-row tracker-header">
+                    <div>Member Name</div>
+                    <div>Roll Number</div>
+                    <div>Assigned Cipher</div>
+                    <div>Week 1</div>
+                    <div>Week 2</div>
+                    <div>Status</div>
+                </div>
+                <div class="tracker-row row-pink">
+                    <div><b>Muzzama Maqsood</b></div>
+                    <div>24011598-256</div>
+                    <div>Extended Playfair</div>
+                    <div>Completed</div>
+                    <div>Integrated</div>
+                    <div><div class="status-pill">Ready for Viva</div></div>
+                </div>
+                <div class="tracker-row row-green">
+                    <div><b>Anosha Iman</b></div>
+                    <div>25021598-034</div>
+                    <div>General Shift Caesar</div>
+                    <div>Completed</div>
+                    <div>Integrated</div>
+                    <div><div class="status-pill">Ready for Viva</div></div>
+                </div>
+                <div class="tracker-row row-purple">
+                    <div><b>Uswa Javed</b></div>
+                    <div>25021598-045</div>
+                    <div>XOR Repeating Key</div>
+                    <div>Completed</div>
+                    <div>Integrated</div>
+                    <div><div class="status-pill">Ready for Viva</div></div>
+                </div>
+                <div class="tracker-row row-blue">
+                    <div><b>Mahnoor Fatima</b></div>
+                    <div>25021598-074</div>
+                    <div>ADFGVX Cipher</div>
+                    <div>Completed</div>
+                    <div>Integrated</div>
+                    <div><div class="status-pill">Ready for Viva</div></div>
+                </div>
+                <div class="tracker-row row-peach">
+                    <div><b>Laraib Nadeem</b></div>
+                    <div>25021598-099</div>
+                    <div>Hill Cipher (2x2)</div>
+                    <div>Completed</div>
+                    <div>Integrated</div>
+                    <div><div class="status-pill">Ready for Viva</div></div>
+                </div>
+            </div>
+
+            <div class="footer">🌸 Information Security Class Project • Unified Cryptographic Web Application 🐠</div>
+        </div>
+
+        <div class="side-decor">
+            <div>🌼</div><div>🐳</div><div>🤗</div><div>🌺</div><div>🐟</div><div>😄</div>
+            <div>🌷</div><div>🐡</div><div>🥰</div><div>🌸</div><div>🐠</div><div>😊</div>
+        </div>
+    </div>
+
+    <div class="border-decor-bottom">🌼 🐳 🤗 🌺 🐟 😄 🌸 🐠 😊 🌷 🐡 🥰 🌼 🐳 🤗 🌺 🐟 😄 🌸 🐠 😊 🌷 🐡 🥰</div>
+</div>
+
+<script>
+    function updateKeyHint() {
+        var algo = document.getElementById("algorithm").value;
+        var hints = {
+            playfair: "💡 Key Format: Any keyword string (e.g., SECURITY)",
+            caesar: "💡 Key Format: An integer shift number (e.g., 3 or 5)",
+            xor: "💡 Key Format: Any secret keyword or characters (e.g., KEY123)",
+            adfgvx: "💡 Key Format: Transposition keyword (e.g., PRIVACY) or GridKey,TransKey",
+            hill: "💡 Key Format: 4 comma-separated numbers for 2x2 matrix (e.g., 3,3,2,5)"
+        };
+        document.getElementById("keyHint").textContent = hints[algo];
+    }
+
+    // 1. Extended Playfair (6x6: A-Z + 0-9)
+    function playfairCipher(text, key, encrypt) {
+        const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let matrix = [];
+        let seen = new Set();
+        let cleanKey = (key + charset).toUpperCase().replace(/[^A-Z0-9]/g, "");
+        for (let ch of cleanKey) {
+            if (!seen.has(ch)) { seen.add(ch); matrix.push(ch); }
+        }
+        let cleanText = text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        let pairs = [];
+        if (encrypt) {
+            for (let i = 0; i < cleanText.length; i++) {
+                let a = cleanText[i];
+                let b = cleanText[i + 1];
+                if (!b || a === b) { pairs.push([a, "X"]); }
+                else { pairs.push([a, b]); i++; }
+            }
+        } else {
+            if (cleanText.length % 2 !== 0) return "Error: Ciphertext length must be even.";
+            for (let i = 0; i < cleanText.length; i += 2) pairs.push([cleanText[i], cleanText[i + 1]]);
+        }
+        let shift = encrypt ? 1 : 5;
+        let res = "";
+        for (let [a, b] of pairs) {
+            let idx1 = matrix.indexOf(a), idx2 = matrix.indexOf(b);
+            let r1 = Math.floor(idx1 / 6), c1 = idx1 % 6;
+            let r2 = Math.floor(idx2 / 6), c2 = idx2 % 6;
+            if (r1 === r2) {
+                res += matrix[r1 * 6 + ((c1 + shift) % 6)] + matrix[r2 * 6 + ((c2 + shift) % 6)];
+            } else if (c1 === c2) {
+                res += matrix[((r1 + shift) % 6) * 6 + c1] + matrix[((r2 + shift) % 6) * 6 + c2];
+            } else {
+                res += matrix[r1 * 6 + c2] + matrix[r2 * 6 + c1];
+            }
+        }
+        return res;
+    }
+
+    // 2. General Shift Caesar Cipher
+    function caesarCipher(text, key, encrypt) {
+        let shift = parseInt(key, 10);
+        if (isNaN(shift)) return "Error: Key must be an integer (e.g., 3).";
+        if (!encrypt) shift = -shift;
+        return text.replace(/[a-zA-Z]/g, function(c) {
+            let base = c <= "Z" ? 65 : 97;
+            return String.fromCharCode(((c.charCodeAt(0) - base + shift) % 26 + 26) % 26 + base);
+        });
+    }
+
+    // 3. XOR with Repeating Key (Hex output for safe display)
+    function xorCipher(text, key, encrypt) {
+        if (encrypt) {
+            let hex = "";
+            for (let i = 0; i < text.length; i++) {
+                let x = text.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+                hex += x.toString(16).padStart(2, "0");
+            }
+            return hex.toUpperCase();
+        } else {
+            let cleanHex = text.replace(/\s+/g, "");
+            if (!/^[0-9a-fA-F]+$/.test(cleanHex) || cleanHex.length % 2 !== 0) {
+                return "Error: XOR Decryption expects valid Hexadecimal ciphertext.";
+            }
+            let out = "";
+            for (let i = 0; i < cleanHex.length; i += 2) {
+                let byteVal = parseInt(cleanHex.substr(i, 2), 16);
+                out += String.fromCharCode(byteVal ^ key.charCodeAt((i / 2) % key.length));
+            }
+            return out;
+        }
+    }
+
+    // 4. ADFGVX Cipher
+    function adfgvxCipher(text, key, encrypt) {
+        const labels = "ADFGVX";
+        const baseChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let parts = key.split(",");
+        let gridKey = parts.length > 1 ? parts[0].trim() : "";
+        let transKey = (parts.length > 1 ? parts[1] : parts[0]).toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (!transKey) return "Error: Invalid transposition key.";
+
+        let seen = new Set();
+        let square = [];
+        for (let ch of (gridKey + baseChars).toUpperCase().replace(/[^A-Z0-9]/g, "")) {
+            if (!seen.has(ch)) { seen.add(ch); square.push(ch); }
+        }
+
+        let order = transKey.split("").map((ch, idx) => ({ ch, idx }))
+            .sort((a, b) => a.ch.localeCompare(b.ch) || a.idx - b.idx)
+            .map(item => item.idx);
+
+        if (encrypt) {
+            let clean = text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+            let sub = "";
+            for (let ch of clean) {
+                let idx = square.indexOf(ch);
+                sub += labels[Math.floor(idx / 6)] + labels[idx % 6];
+            }
+            let cols = transKey.length;
+            let res = "";
+            for (let colIdx of order) {
+                for (let r = colIdx; r < sub.length; r += cols) res += sub[r];
+            }
+            return res;
+        } else {
+            let clean = text.toUpperCase().replace(/[^ADFGVX]/g, "");
+            if (clean.length !== text.replace(/\s+/g, "").length || clean.length % 2 !== 0) {
+                return "Error: ADFGVX ciphertext must only contain A, D, F, G, V, X (even length).";
+            }
+            let cols = transKey.length;
+            let fullRows = Math.floor(clean.length / cols);
+            let extra = clean.length % cols;
+            let grid = new Array(clean.length);
+            let pos = 0;
+            for (let colIdx of order) {
+                let colLen = fullRows + (colIdx < extra ? 1 : 0);
+                for (let r = 0; r < colLen; r++) {
+                    grid[r * cols + colIdx] = clean[pos++];
+                }
+            }
+            let sub = grid.join("");
+            let res = "";
+            for (let i = 0; i < sub.length; i += 2) {
+                let r = labels.indexOf(sub[i]);
+                let c = labels.indexOf(sub[i + 1]);
+                res += square[r * 6 + c];
+            }
+            return res;
+        }
+    }
+
+    // 5. Hill Cipher (2x2)
+    function modInv26(a) {
+        a = ((a % 26) + 26) % 26;
+        for (let x = 1; x < 26; x++) if ((a * x) % 26 === 1) return x;
+        return -1;
+    }
+
+    function hillCipher(text, key, encrypt) {
+        let nums = key.split(",").map(n => parseInt(n.trim(), 10));
+        if (nums.length !== 4 || nums.some(isNaN)) {
+            return "Error: Enter 4 comma-separated numbers (e.g., 3,3,2,5).";
+        }
+        let [a, b, c, d] = nums;
+        let det = ((a * d - b * c) % 26 + 26) % 26;
+        let invDet = modInv26(det);
+        if (invDet === -1) return "Error: Matrix is not invertible modulo 26. Try 3,3,2,5.";
+
+        let m = encrypt ? [a, b, c, d] : [
+            (d * invDet) % 26,
+            ((-b % 26 + 26) * invDet) % 26,
+            ((-c % 26 + 26) * invDet) % 26,
+            (a * invDet) % 26
+        ];
+
+        let clean = text.toUpperCase().replace(/[^A-Z]/g, "");
+        if (clean.length % 2 !== 0) clean += "X";
+        let res = "";
+        for (let i = 0; i < clean.length; i += 2) {
+            let p1 = clean.charCodeAt(i) - 65;
+            let p2 = clean.charCodeAt(i + 1) - 65;
+            let c1 = ((m[0] * p1 + m[1] * p2) % 26 + 26) % 26;
+            let c2 = ((m[2] * p1 + m[3] * p2) % 26 + 26) % 26;
+            res += String.fromCharCode(c1 + 65) + String.fromCharCode(c2 + 65);
+        }
+        return res;
+    }
+
+    function processCipher(action) {
+        var algo = document.getElementById("algorithm").value;
+        var text = document.getElementById("inputText").value;
+        var key = document.getElementById("secretKey").value;
+        if (!text || !key) {
+            alert("Please enter both Text and Secret Key!");
+            return;
+        }
+        var isEncrypt = (action === "encrypt");
+        var result = "";
+        if (algo === "playfair") result = playfairCipher(text, key, isEncrypt);
+        else if (algo === "caesar") result = caesarCipher(text, key, isEncrypt);
+        else if (algo === "xor") result = xorCipher(text, key, isEncrypt);
+        else if (algo === "adfgvx") result = adfgvxCipher(text, key, isEncrypt);
+        else if (algo === "hill") result = hillCipher(text, key, isEncrypt);
+
+        document.getElementById("outputText").value = result;
+    }
+
+    function copyResult() {
+        var out = document.getElementById("outputText");
+        if (!out.value) return;
+        out.select();
+        navigator.clipboard.writeText(out.value);
+        alert("Result copied to clipboard!");
+    }
+
+    function clearFields() {
+        document.getElementById("inputText").value = "";
+        document.getElementById("secretKey").value = "";
+        document.getElementById("outputText").value = "";
+    }
+</script>
+</body>
+</html>
